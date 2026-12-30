@@ -20,7 +20,7 @@
       ]
     },
     {
-      "source": "/js/data-bundle.js",
+      "source": "/js/:path*",
       "headers": [
         {
           "key": "Cache-Control",
