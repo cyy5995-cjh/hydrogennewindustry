@@ -1,0 +1,40 @@
+[
+  {
+    "id": "EVT-SAMPLE-1",
+    "title": "주간 수소 규제특례·특구 현황 점검 회의",
+    "date": "2026-12-21",
+    "endDate": "2026-12-21",
+    "allDay": false,
+    "startTime": "10:00",
+    "endTime": "11:30",
+    "category": "meeting",
+    "location": "KGS 본사 4층 수소신산업안전부 회의실",
+    "owner": "수소신산업안전부",
+    "participants": "부서 전 직원",
+    "linkedType": "",
+    "linkedId": "",
+    "linkedTitle": "",
+    "description": "산업통상부 규제특례 신규 공고 및 중기부 규제자유특구 실증 진행 현황 공유",
+    "createdAt": "2026-12-21T00:00:00.000Z",
+    "updatedAt": "2026-12-21T00:00:00.000Z"
+  },
+  {
+    "id": "EVT-SAMPLE-2",
+    "title": "수소안전기술원(완주) 시험설비 합동 협의 출장",
+    "date": "2026-12-23",
+    "endDate": "2026-12-23",
+    "allDay": false,
+    "startTime": "13:30",
+    "endTime": "17:00",
+    "category": "field",
+    "location": "전북 완주군 봉동읍 수소안전기술원",
+    "owner": "수소신산업안전부",
+    "participants": "특례관리담당자",
+    "linkedType": "rfz",
+    "linkedId": "RFZ-11-GYEONGNAM-HYBRID-H2",
+    "linkedTitle": "경남 하이브리드 수소에너지 규제자유특구",
+    "description": "rSOC 하이브리드 수소에너지 실증 안전기준(안) 사전 기술 검토",
+    "createdAt": "2026-12-21T00:00:00.000Z",
+    "updatedAt": "2026-12-21T00:00:00.000Z"
+  }
+]

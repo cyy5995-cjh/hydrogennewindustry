@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="수소안전 내부포털">
+  <meta name="theme-color" content="#0b2545">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%230b2545'/%3E%3Crect x='8' y='8' width='112' height='112' rx='18' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ctext x='64' y='50' font-family='sans-serif' font-size='18' font-weight='700' fill='%2393c5fd' text-anchor='middle'%3EKGS 내부%3C/text%3E%3Ctext x='64' y='96' font-family='sans-serif' font-size='42' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EH%E2%82%82%3C/text%3E%3C/svg%3E">
+  <title>수소신산업안전부 내부 통합포털 | 한국가스안전공사</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- ======================================================================
+       0. 수소신산업안전부 내부 인원 전용 인증 게이트
+       ====================================================================== -->
+  <section id="authGate" class="auth-gate" aria-label="내부 직원 인증">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-emblem">
+          <span>KGS 내부</span>
+          <span>H₂</span>
+        </div>
+        <span class="auth-badge">🔒 수소신산업안전부 내부 인원 전용</span>
+        <h1 class="auth-title">수소 규제 현황 통합포털</h1>
+        <p class="auth-sub">규제특례(산업부) · 규제특구(중기부) · 부서 캘린더 · 상세날씨</p>
+      </div>
+
+      <form id="authForm" onsubmit="handleInternalLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="authName">직원 성명 *</label>
+          <input id="authName" class="form-input" type="text" required placeholder="예: 홍길동" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authRole">직급 / 파트 (선택)</label>
+          <input id="authRole" class="form-input" type="text" placeholder="예: 과장 / 특례관리파트">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authCode">부서 접속코드 *</label>
+          <input id="authCode" class="form-input" type="password" required placeholder="내부 접속코드 입력" autocomplete="current-password">
+        </div>
+        <label class="auth-check">
+          <input id="authRemember" type="checkbox" checked>
+          <span>이 기기에서 로그인 유지 (모바일 편의용)</span>
+        </label>
+        <div id="authError" class="auth-error">접속코드가 일치하지 않습니다. 부서 관리자에게 확인해 주세요.</div>
+        <button type="submit" class="btn btn-navy btn-block">내부 포털 접속하기</button>
+      </form>
+
+      <div class="auth-hint">
+        한국가스안전공사 <b>수소신산업안전부</b> 내부 업무 전용 웹사이트입니다.<br>
+        외부 공유 및 검색엔진 노출이 차단되어 있습니다.<br>
+        <span id="authDefaultHint" style="color:var(--blue); font-weight:600;">초기 접속코드: kgs2026 (서버 환경변수 또는 설정에서 변경 가능)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       1. 메인 앱 셸 (인증 통과 후 표시)
+       ====================================================================== -->
+  <div id="appShell" class="app-shell locked">
+    <!-- 상단 고정 헤더 -->
+    <header class="app-header">
+      <div class="app-header-inner">
+        <button type="button" class="header-brand" onclick="switchTab('home')">
+          <span class="brand-mark">
+            <span class="bm-top">KGS 내부</span>
+            <span class="bm-main">H₂</span>
+          </span>
+          <span class="brand-texts">
+            <span class="brand-title">수소신산업안전부</span>
+            <span class="brand-sub">규제특례 · 규제특구 내부포털</span>
+          </span>
+        </button>
+
+        <!-- 데스크톱 상단 탭 -->
+        <nav class="desktop-nav" aria-label="주 메뉴">
+          <button type="button" class="desktop-nav-btn active" data-tab="home" onclick="switchTab('home')">홈</button>
+          <button type="button" class="desktop-nav-btn" data-tab="sandbox" onclick="switchTab('sandbox')">규제특례(산업부)</button>
+          <button type="button" class="desktop-nav-btn" data-tab="rfz" onclick="switchTab('rfz')">규제특구(중기부)</button>
+          <button type="button" class="desktop-nav-btn" data-tab="calendar" onclick="switchTab('calendar')">부서 캘린더</button>
+          <button type="button" class="desktop-nav-btn" data-tab="weather" onclick="switchTab('weather')">상세 날씨</button>
+        </nav>
+
+        <div class="header-right">
+          <button type="button" class="header-weather-chip" onclick="switchTab('weather')" title="KGS 본사 / 수소안전기술원 및 전국 시·군 날씨 보기">
+            <span id="headerWeatherIcon"></span>
+            <span id="headerWeatherText">본사 --°</span>
+          </button>
+          <button type="button" class="header-icon-btn" onclick="openSettingsModal()" title="직원 프로필 · 팀 공유 동기화 · 설정" aria-label="설정">
+            <span id="syncDot" class="sync-indicator-dot local"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 본문 -->
+    <main class="app-main">
+      <!-- ==================================================================
+           TAB 1: 홈 (통합 대시보드)
+           ================================================================== -->
+      <section id="tab-home" class="tab-panel active" aria-label="홈">
+        <!-- 환영 & 통합 검색 배너 -->
+        <div class="home-welcome">
+          <div class="home-welcome-top">
+            <div>
+              <div class="home-greeting" id="homeGreeting">안녕하세요, 직원님</div>
+              <div class="home-date-sub" id="homeDateText">오늘 날짜 로딩중...</div>
+            </div>
+            <span class="home-role-pill" id="homeSyncModeBadge">로컬 모드</span>
+          </div>
+
+          <div class="search-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="homeSearchInput" placeholder="규제특례(산업부) · 규제특구(중기부) 통합 검색..." oninput="handleHomeUnifiedSearch(this.value)">
+            <button type="button" id="homeSearchClear" class="search-clear-btn" onclick="clearHomeSearch()">✕</button>
+          </div>
+
+          <div id="homeSearchResults" class="home-search-results"></div>
+        </div>
+
+        <!-- KGS 본사 (충북 음성 맹동) & 수소안전기술원 (전북 완주 봉동) 고정 날씨 카드 -->
+        <div class="section-head">
+          <h2 class="section-heading">🌤️ KGS 핵심 거점 실시간 날씨</h2>
+          <button type="button" class="section-link" onclick="switchTab('weather')">전국 시·군 상세날씨 ›</button>
+        </div>
+        <div class="dual-weather-grid">
+          <div class="site-weather-card hq" onclick="openWeatherForSite('kgs_hq')">
+            <div class="swc-top">
+              <span class="swc-name">KGS 본사</span>
+              <span class="swc-badge hq">본사</span>
+            </div>
+            <div class="swc-sub">충북 음성군 맹동면</div>
+            <div class="swc-main">
+              <div>
+                <div class="swc-temp" id="hqTemp">--°</div>
+                <div class="swc-desc" id="hqDesc">조회중...</div>
+              </div>
+              <div id="hqIcon"></div>
+            </div>
+            <div class="swc-meta">
+              <span id="hqFeels">체감 --°</span>
+              <span id="hqRain">강수 --%</span>
+            </div>
+          </div>
+
+          <div class="site-weather-card tech" onclick="openWeatherForSite('kgs_h2tech')">
+            <div class="swc-top">
+              <span class="swc-name">수소안전기술원</span>
+              <span class="swc-badge tech">완주 봉동</span>
+            </div>
+            <div class="swc-sub">전북 완주군 봉동읍</div>
+            <div class="swc-main">
+              <div>
+                <div class="swc-temp" id="techTemp">--°</div>
+                <div class="swc-desc" id="techDesc">조회중...</div>
+              </div>
+              <div id="techIcon"></div>
+            </div>
+            <div class="swc-meta">
+              <span id="techFeels">체감 --°</span>
+              <span id="techRain">강수 --%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 핵심 현황 KPI 4종 -->
+        <div class="home-kpi-grid">
+          <div class="kpi-tile" onclick="switchTab('sandbox')">
+            <span class="kpi-label">규제특례 (산업통상부)</span>
+            <span class="kpi-val" id="homeKpiSandbox">0 <small>건</small></span>
+            <span class="kpi-sub" id="homeKpiSandboxSub">진행중 0 · 종료 0</span>
+          </div>
+          <div class="kpi-tile" onclick="switchTab('rfz')">
+            <span class="kpi-label">규제자유특구 (중기부)</span>
+            <span class="kpi-val" style="color:var(--purple);" id="homeKpiRfz">0 <small>개</small></span>
+            <span class="kpi-sub" id="homeKpiRfzSub">운영중 0 · 완료 0</span>
+          </div>
+          <div class="kpi-tile" onclick="switchTab('calendar')">
+            <span class="kpi-label">이번 달 부서 일정</span>
+            <span class="kpi-val" style="color:var(--teal);" id="homeKpiEvents">0 <small>건</small></span>
+            <span class="kpi-sub" id="homeKpiEventsSub">오늘 일정 0건</span>
+          </div>
+          <div class="kpi-tile" onclick="openMemoFilteredSandbox()">
+            <span class="kpi-label">내부 메모 등록 과제</span>
+            <span class="kpi-val" style="color:var(--amber);" id="homeKpiMemos">0 <small>건</small></span>
+            <span class="kpi-sub" id="homeKpiMemosSub">총 메모 0건</span>
+          </div>
+        </div>
+
+        <!-- 다가오는 일정 & 최근 내부 메모 -->
+        <div class="home-sections-grid">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-heading">📅 다가오는 부서 일정</h2>
+              <button type="button" class="section-link" onclick="openEventFormModal()">+ 일정 등록</button>
+            </div>
+            <div id="homeUpcomingEvents" class="event-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-heading">📝 최근 작성된 내부 메모</h2>
+              <button type="button" class="section-link" onclick="openMemoFilteredSandbox()">메모 과제 보기 ›</button>
+            </div>
+            <div id="homeRecentMemos" class="memo-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: 규제특례 (산업통상부)
+           ================================================================== -->
+      <section id="tab-sandbox" class="tab-panel" aria-label="규제특례">
+        <div class="toolbar-card">
+          <div class="toolbar-top-row">
+            <div>
+              <h2 class="section-heading">📘 규제특례 현황 <span class="badge b-motir">산업통상부</span></h2>
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" class="btn btn-sm" onclick="exportSandboxCSV()">CSV</button>
+              <a class="btn btn-sm" href="https://sandbox.kiat.or.kr/front/pstmng/selectCtlExeLibPage.do" target="_blank" rel="noopener noreferrer">KIAT ↗</a>
+            </div>
+          </div>
+
+          <div class="search-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="sandboxSearchInput" placeholder="기업명, 과제명, 확인서번호, 메모 내용 검색..." oninput="onSandboxSearch(this.value)">
+            <button type="button" id="sandboxSearchClear" class="search-clear-btn" onclick="clearSandboxSearch()">✕</button>
+          </div>
+
+          <div class="chip-row" id="sandboxStatusChips">
+            <button type="button" class="chip active" data-val="all" onclick="setSandboxFilter('status','all',this)">전체</button>
+            <button type="button" class="chip" data-val="진행중" onclick="setSandboxFilter('status','진행중',this)">실증 진행중</button>
+            <button type="button" class="chip" data-val="종료" onclick="setSandboxFilter('status','종료',this)">실증 종료</button>
+            <button type="button" class="chip" data-val="승인취소" onclick="setSandboxFilter('status','승인취소',this)">승인취소</button>
+            <button type="button" class="chip chip-memo" id="chipSandboxMemoOnly" onclick="toggleSandboxMemoOnly(this)">📝 메모 있음</button>
+          </div>
+
+          <div class="chip-row" id="sandboxTagChips">
+            <button type="button" class="chip active" data-val="all" onclick="setSandboxFilter('tag','all',this)">전체분야</button>
+            <button type="button" class="chip" data-val="액화수소" onclick="setSandboxFilter('tag','액화수소',this)">액화수소</button>
+            <button type="button" class="chip" data-val="충전" onclick="setSandboxFilter('tag','충전',this)">충전소</button>
+            <button type="button" class="chip" data-val="연료전지" onclick="setSandboxFilter('tag','연료전지',this)">연료전지</button>
+            <button type="button" class="chip" data-val="수전해|생산|추출" onclick="setSandboxFilter('tag','수전해|생산|추출',this)">수소생산·수전해</button>
+            <button type="button" class="chip" data-val="암모니아" onclick="setSandboxFilter('tag','암모니아',this)">암모니아</button>
+            <button type="button" class="chip" data-val="선박|항공|드론|지게차|모빌리티" onclick="setSandboxFilter('tag','선박|항공|드론|지게차|모빌리티',this)">모빌리티·선박</button>
+          </div>
+        </div>
+
+        <div class="results-meta-bar">
+          <div>총 <span id="sandboxTotalCnt">0</span>건 중 <b id="sandboxFilteredCnt">0</b>건</div>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <select id="sandboxSortSelect" class="form-select" style="padding:0.28rem 0.55rem; font-size:0.78rem; width:auto;" onchange="renderSandboxList()">
+              <option value="date-desc">승인일 최신순</option>
+              <option value="date-asc">승인일 과거순</option>
+              <option value="memo-first">메모 있는 과제 우선</option>
+              <option value="company-asc">기업명순</option>
+            </select>
+            <div class="view-switcher">
+              <button type="button" id="btnSandboxCard" class="active" onclick="setSandboxView('cards')">카드</button>
+              <button type="button" id="btnSandboxTable" onclick="setSandboxView('table')">표</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sandboxCardsView" class="item-cards-grid"></div>
+        <div id="sandboxTableView" class="table-wrap" style="display:none;">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>연번</th>
+                  <th>구분</th>
+                  <th>상태</th>
+                  <th>승인일</th>
+                  <th>기업/기관</th>
+                  <th>과제명</th>
+                  <th>메모</th>
+                </tr>
+              </thead>
+              <tbody id="sandboxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="sandboxEmpty" class="empty-box" style="display:none;">조건에 맞는 규제특례 과제가 없습니다.</div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: 규제자유특구 (중소벤처기업부) — 조회 + 신규등록/수정/삭제 관리
+           ================================================================== -->
+      <section id="tab-rfz" class="tab-panel" aria-label="규제자유특구">
+        <div class="toolbar-card">
+          <div class="toolbar-top-row">
+            <h2 class="section-heading">🏛️ 규제자유특구 관리 <span class="badge b-mss">중소벤처기업부</span></h2>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" style="background:var(--purple); border-color:var(--purple);" onclick="openRfzFormModal()">+ 특구 등록</button>
+              <button type="button" class="btn btn-sm" onclick="exportRfzCSV()">CSV</button>
+              <a class="btn btn-sm" href="https://www.rfz.go.kr" target="_blank" rel="noopener noreferrer">rfz.go.kr ↗</a>
+            </div>
+          </div>
+
+          <div class="search-pill">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="rfzSearchInput" placeholder="특구명, 지역(울산·강원·경남·충북·충남·부산), 사업자, 실증내용 검색..." oninput="onRfzSearch(this.value)">
+            <button type="button" id="rfzSearchClear" class="search-clear-btn" onclick="clearRfzSearch()">✕</button>
+          </div>
+
+          <div class="chip-row" id="rfzStatusChips">
+            <button type="button" class="chip chip-purple active" data-val="all" onclick="setRfzFilter('status','all',this)">전체</button>
+            <button type="button" class="chip chip-purple" data-val="운영중" onclick="setRfzFilter('status','운영중',this)">운영중</button>
+            <button type="button" class="chip chip-purple" data-val="법령정비 완료" onclick="setRfzFilter('status','법령정비 완료',this)">법령정비 완료</button>
+            <button type="button" class="chip chip-purple" data-val="종료" onclick="setRfzFilter('status','종료',this)">종료</button>
+            <button type="button" class="chip chip-memo" id="chipRfzMemoOnly" onclick="toggleRfzMemoOnly(this)">📝 메모 있음</button>
+          </div>
+
+          <div class="chip-row" id="rfzRegionChips">
+            <button type="button" class="chip chip-purple active" data-val="all" onclick="setRfzFilter('region','all',this)">전국 전체</button>
+            <button type="button" class="chip chip-purple" data-val="경상남도" onclick="setRfzFilter('region','경상남도',this)">경남</button>
+            <button type="button" class="chip chip-purple" data-val="울산광역시" onclick="setRfzFilter('region','울산광역시',this)">울산</button>
+            <button type="button" class="chip chip-purple" data-val="강원특별자치도" onclick="setRfzFilter('region','강원특별자치도',this)">강원</button>
+            <button type="button" class="chip chip-purple" data-val="충청남도" onclick="setRfzFilter('region','충청남도',this)">충남</button>
+            <button type="button" class="chip chip-purple" data-val="충청북도" onclick="setRfzFilter('region','충청북도',this)">충북</button>
+            <button type="button" class="chip chip-purple" data-val="부산광역시" onclick="setRfzFilter('region','부산광역시',this)">부산</button>
+            <button type="button" class="chip chip-purple" data-val="전북특별자치도" onclick="setRfzFilter('region','전북특별자치도',this)">전북</button>
+          </div>
+        </div>
+
+        <div class="results-meta-bar">
+          <div>수소·암모니아 규제자유특구 <b id="rfzFilteredCnt">0</b>개 (전체 <span id="rfzTotalCnt">0</span>개)</div>
+          <span style="font-size:0.74rem; color:var(--text-muted);">카드 탭 → 상세·수정·내부메모</span>
+        </div>
+
+        <div id="rfzCardsView" class="item-cards-grid"></div>
+        <div id="rfzEmpty" class="empty-box" style="display:none;">조건에 맞는 규제자유특구가 없습니다.</div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: 부서 공유 캘린더 (요구사항 3)
+           ================================================================== -->
+      <section id="tab-calendar" class="tab-panel" aria-label="부서 공유 캘린더">
+        <div class="toolbar-card" style="margin-bottom:0.8rem;">
+          <div class="toolbar-top-row">
+            <h2 class="section-heading">📅 수소신산업안전부 공유 캘린더</h2>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="openEventFormModal()">+ 일정 등록</button>
+              <button type="button" class="btn btn-sm" onclick="refreshSharedData(true)" title="팀 공유 일정 새로고침">↻ 동기화</button>
+            </div>
+          </div>
+          <div class="chip-row" id="calCatChips">
+            <button type="button" class="chip active" data-val="all" onclick="setCalCategoryFilter('all',this)">전체 일정</button>
+            <button type="button" class="chip" data-val="field" onclick="setCalCategoryFilter('field',this)">현장점검·출장</button>
+            <button type="button" class="chip" data-val="safety" onclick="setCalCategoryFilter('safety',this)">안전위원회</button>
+            <button type="button" class="chip" data-val="review" onclick="setCalCategoryFilter('review',this)">특례·특구 심의</button>
+            <button type="button" class="chip" data-val="meeting" onclick="setCalCategoryFilter('meeting',this)">부서회의</button>
+            <button type="button" class="chip" data-val="leave" onclick="setCalCategoryFilter('leave',this)">휴가·교육</button>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card">
+            <div class="cal-header">
+              <div class="cal-month-title" id="calMonthTitle">2026년 12월</div>
+              <div class="cal-nav-group">
+                <button type="button" class="btn btn-sm" onclick="moveCalMonth(-1)">‹</button>
+                <button type="button" class="btn btn-sm" onclick="jumpCalToday()">오늘</button>
+                <button type="button" class="btn btn-sm" onclick="moveCalMonth(1)">›</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div id="calGrid" class="cal-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-heading" id="calSelectedDayTitle">선택일 일정</h3>
+              <button type="button" class="section-link" onclick="openEventFormModal(null, selectedCalDate)">+ 이 날짜에 등록</button>
+            </div>
+            <div id="calSelectedDayList" class="event-list"></div>
+
+            <div style="margin-top:1.1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+              <div class="section-head" style="margin-bottom:0.5rem;">
+                <h3 class="section-heading" style="font-size:0.88rem;">이번 달 전체 일정 (<span id="calMonthTotalCnt">0</span>건)</h3>
+              </div>
+              <div id="calMonthAllList" class="event-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: 상세 지역(시·군) 날씨 & KGS 거점 날씨 (요구사항 2)
+           ================================================================== -->
+      <section id="tab-weather" class="tab-panel" aria-label="상세 지역 날씨">
+        <!-- 고정 KGS 2대 거점 (본사 & 수소안전기술원) -->
+        <div class="section-head">
+          <h2 class="section-heading">🏢 KGS 고정 거점 날씨</h2>
+          <button type="button" class="section-link" onclick="refreshAllWeather(true)">↻ 전체 새로고침</button>
+        </div>
+        <div class="dual-weather-grid">
+          <div class="site-weather-card hq" onclick="selectWeatherRegionById('kgs_hq')">
+            <div class="swc-top">
+              <span class="swc-name">KGS 본사</span>
+              <span class="swc-badge hq">본사 고정</span>
+            </div>
+            <div class="swc-sub">충북 음성군 맹동면</div>
+            <div class="swc-main">
+              <div>
+                <div class="swc-temp" id="wTabHqTemp">--°</div>
+                <div class="swc-desc" id="wTabHqDesc">조회중...</div>
+              </div>
+              <div id="wTabHqIcon"></div>
+            </div>
+          </div>
+
+          <div class="site-weather-card tech" onclick="selectWeatherRegionById('kgs_h2tech')">
+            <div class="swc-top">
+              <span class="swc-name">수소안전기술원</span>
+              <span class="swc-badge tech">완주 봉동</span>
+            </div>
+            <div class="swc-sub">전북 완주군 봉동읍</div>
+            <div class="swc-main">
+              <div>
+                <div class="swc-temp" id="wTabTechTemp">--°</div>
+                <div class="swc-desc" id="wTabTechDesc">조회중...</div>
+              </div>
+              <div id="wTabTechIcon"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 전국 시·도 / 상세 시·군·구 선택 및 검색 -->
+        <div class="weather-selector-card">
+          <div class="section-head" style="margin-bottom:0;">
+            <h3 class="section-heading" style="font-size:0.9rem;">📍 전국 상세 지역(시·군·구) 선택</h3>
+            <button type="button" class="btn btn-sm" onclick="useGeoWeather()">내 위치</button>
+          </div>
+
+          <!-- 지역명 직접 검색 (시·군·구·읍·면 지원) -->
+          <div class="search-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="weatherRegionSearch" placeholder="시·군·읍·면 검색 (예: 완주, 봉동, 김해, 동해, 태백, 보령...)" oninput="onWeatherRegionSearch(this.value)">
+            <button type="button" id="weatherSearchClear" class="search-clear-btn" onclick="clearWeatherRegionSearch()">✕</button>
+          </div>
+          <div id="weatherSearchDropdown" class="weather-search-dropdown"></div>
+
+          <!-- 2단 시·도 -> 시·군 선택기 -->
+          <div class="form-row-2">
+            <div>
+              <label class="form-label" for="weatherProvinceSelect" style="font-size:0.74rem;">광역 시·도</label>
+              <select id="weatherProvinceSelect" class="form-select" style="padding:0.55rem 0.7rem;" onchange="onProvinceChange(this.value)"></select>
+            </div>
+            <div>
+              <label class="form-label" for="weatherDistrictSelect" style="font-size:0.74rem;">상세 시·군·구</label>
+              <select id="weatherDistrictSelect" class="form-select" style="padding:0.55rem 0.7rem;" onchange="onDistrictChange(this.value)"></select>
+            </div>
+          </div>
+
+          <!-- 자주 보는 출장지/현장 즐겨찾기 -->
+          <div>
+            <div style="font-size:0.73rem; font-weight:700; color:var(--text-muted); margin-bottom:0.35rem;">⭐ 즐겨찾기 지역 (출장·실증 현장)</div>
+            <div id="weatherFavChips" class="chip-row"></div>
+          </div>
+        </div>
+
+        <!-- 선택 지역 상세 날씨 카드 -->
+        <div class="weather-hero-card">
+          <div class="weather-hero-top">
+            <div>
+              <div class="weather-hero-loc" id="wDetailLoc">KGS 본사 (충북 음성군 맹동면)</div>
+              <div class="weather-hero-sub" id="wDetailSub">실시간 기상 정보 로딩 중...</div>
+            </div>
+            <button type="button" id="btnToggleWeatherFav" class="btn btn-sm" style="background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.3); color:#ffffff;" onclick="toggleCurrentWeatherFavorite()">☆ 즐겨찾기</button>
+          </div>
+
+          <div class="weather-hero-main">
+            <div>
+              <div class="weather-hero-temp" id="wDetailTemp">--°C</div>
+              <div style="font-size:0.9rem; font-weight:700; margin-top:4px;" id="wDetailDesc">-</div>
+            </div>
+            <div id="wDetailIcon"></div>
+          </div>
+
+          <div class="weather-hero-metrics">
+            <div>
+              <div class="whm-label">체감온도</div>
+              <div class="whm-val" id="wDetailFeels">-</div>
+            </div>
+            <div>
+              <div class="whm-label">강수확률</div>
+              <div class="whm-val" id="wDetailRain">-</div>
+            </div>
+            <div>
+              <div class="whm-label">습도</div>
+              <div class="whm-val" id="wDetailHumidity">-</div>
+            </div>
+            <div>
+              <div class="whm-label">풍속</div>
+              <div class="whm-val" id="wDetailWind">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 시간별 예보 -->
+        <div class="card" style="margin-bottom:0.85rem;">
+          <div class="section-head">
+            <h3 class="section-heading" style="font-size:0.9rem;">🕒 오늘 시간별 예보</h3>
+            <span style="font-size:0.72rem; color:var(--text-muted);" id="wDetailUpdatedAt">Open-Meteo</span>
+          </div>
+          <div id="wHourlyStrip" class="hourly-strip"></div>
+        </div>
+
+        <!-- 5일 주간 예보 -->
+        <div class="card">
+          <div class="section-head">
+            <h3 class="section-heading" style="font-size:0.9rem;">📆 5일 주간 예보</h3>
+            <a href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer" class="section-link">기상청 날씨누리 ↗</a>
+          </div>
+          <div id="wDailyList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 모바일 하단 고정 네비게이션 바 -->
+    <nav class="bottom-nav" aria-label="모바일 하단 메뉴">
+      <div class="bottom-nav-inner">
+        <button type="button" class="bnav-btn active" data-tab="home" onclick="switchTab('home')">
+          <span class="bnav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          <span>홈</span>
+        </button>
+        <button type="button" class="bnav-btn" data-tab="sandbox" onclick="switchTab('sandbox')">
+          <span class="bnav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+          <span>규제특례</span>
+        </button>
+        <button type="button" class="bnav-btn" data-tab="rfz" onclick="switchTab('rfz')">
+          <span class="bnav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <span>규제특구</span>
+        </button>
+        <button type="button" class="bnav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+          <span class="bnav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span>캘린더</span>
+        </button>
+        <button type="button" class="bnav-btn" data-tab="weather" onclick="switchTab('weather')">
+          <span class="bnav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg></span>
+          <span>날씨</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: 규제특례(산업통상부) 상세 + 내부 메모 (요구사항 4)
+       ====================================================================== -->
+  <div id="caseDetailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'caseDetailModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="item-badges" id="cdBadges"></div>
+          <h2 id="cdTitle">규제특례 과제명</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('caseDetailModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-meta-grid">
+          <div><div class="dm-label">신청 기업/기관</div><div class="dm-val" id="cdCompany">-</div></div>
+          <div><div class="dm-label">승인 의결일</div><div class="dm-val" id="cdDate">-</div></div>
+          <div><div class="dm-label">실증 상태</div><div class="dm-val" id="cdStatus">-</div></div>
+          <div><div class="dm-label">확인서 / 공고</div><div class="dm-val" id="cdCert">-</div></div>
+          <div><div class="dm-label">유효/실증기간</div><div class="dm-val" id="cdPeriod">-</div></div>
+          <div><div class="dm-label">데이터 출처</div><div class="dm-val" id="cdSource">-</div></div>
+        </div>
+
+        <!-- 내부 전용 메모 영역 (최상단 접근성 높게 배치) -->
+        <div class="memo-panel">
+          <div class="memo-panel-head">
+            <span class="memo-panel-title">📝 수소신산업안전부 내부 메모 (<span id="cdMemoCount">0</span>건)</span>
+            <span style="font-size:0.7rem; color:#a16207; font-weight:700;">부서 내부 공유용</span>
+          </div>
+          <div class="memo-composer">
+            <div class="memo-composer-top">
+              <select id="cdMemoTag" class="form-select" style="padding:0.35rem 0.55rem; font-size:0.78rem; width:auto;">
+                <option value="현장점검">현장점검</option>
+                <option value="안전기준">안전기준</option>
+                <option value="담당자/연락처">담당자/연락처</option>
+                <option value="이슈/보완">이슈/보완</option>
+                <option value="일반메모">일반메모</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-navy" onclick="saveItemMemo('sandbox')">메모 저장</button>
+            </div>
+            <textarea id="cdMemoInput" class="form-textarea" style="min-height:68px;" placeholder="현장점검 결과, 담당자 연락처, 안전위원회 특이사항 등 내부 메모를 입력하세요..."></textarea>
+          </div>
+          <div id="cdMemoList" class="memo-list"></div>
+        </div>
+
+        <div id="cdAreaWrap" style="display:none;">
+          <div class="detail-section-title">■ 실증 구역</div>
+          <div class="detail-box area" id="cdArea"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 주요 실증 / 사업 내용</div>
+          <div class="detail-box" id="cdSummary"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 완화 및 적용유예 관련 규제·법령</div>
+          <div class="detail-box reg" id="cdRegulation"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 승인 부가조건</div>
+          <div class="detail-box cond" id="cdConditions"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-teal" onclick="createEventFromActiveItem('sandbox')">📅 일정 등록</button>
+          <button type="button" class="btn btn-sm" onclick="copyActiveSandboxDetail()">복사</button>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <a id="cdMotirLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="display:none;">산업부 공고 ↗</a>
+          <button type="button" class="btn btn-sm btn-navy" onclick="closeModal('caseDetailModal')">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: 규제자유특구(중기부) 상세 + 내부 메모 (요구사항 1 & 4)
+       ====================================================================== -->
+  <div id="rfzDetailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'rfzDetailModal')">
+    <div class="modal-sheet">
+      <div class="modal-header rfz-header">
+        <div>
+          <div class="item-badges" id="rdBadges"></div>
+          <h2 id="rdTitle">규제자유특구명</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('rfzDetailModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-meta-grid">
+          <div><div class="dm-label">지정 차수 / 부처</div><div class="dm-val" id="rdRound">-</div></div>
+          <div><div class="dm-label">광역 지자체</div><div class="dm-val" id="rdRegion">-</div></div>
+          <div><div class="dm-label">운영 상태</div><div class="dm-val" id="rdStatus">-</div></div>
+          <div><div class="dm-label">지정(운영) 기간</div><div class="dm-val" id="rdPeriod">-</div></div>
+          <div><div class="dm-label">주관 기관</div><div class="dm-val" id="rdLeadOrg">-</div></div>
+          <div><div class="dm-label">핵심 분야</div><div class="dm-val" id="rdCategory">-</div></div>
+        </div>
+
+        <!-- 내부 전용 메모 영역 -->
+        <div class="memo-panel">
+          <div class="memo-panel-head">
+            <span class="memo-panel-title">📝 수소신산업안전부 내부 메모 (<span id="rdMemoCount">0</span>건)</span>
+            <span style="font-size:0.7rem; color:#a16207; font-weight:700;">부서 내부 공유용</span>
+          </div>
+          <div class="memo-composer">
+            <div class="memo-composer-top">
+              <select id="rdMemoTag" class="form-select" style="padding:0.35rem 0.55rem; font-size:0.78rem; width:auto;">
+                <option value="현장점검">현장점검</option>
+                <option value="안전기준">안전기준</option>
+                <option value="담당자/연락처">담당자/연락처</option>
+                <option value="이슈/보완">이슈/보완</option>
+                <option value="일반메모">일반메모</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-navy" onclick="saveItemMemo('rfz')">메모 저장</button>
+            </div>
+            <textarea id="rdMemoInput" class="form-textarea" style="min-height:68px;" placeholder="특구 실증 진행상황, 지자체·TP 담당자, KGS 안전검증 메모를 입력하세요..."></textarea>
+          </div>
+          <div id="rdMemoList" class="memo-list"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 특구 위치 (실증 구역)</div>
+          <div class="detail-box area" id="rdArea"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 주요 특구사업자 및 참여기관</div>
+          <div class="detail-box" id="rdOperators"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 특구 개요 및 세부 실증특례 사업</div>
+          <div class="detail-box" id="rdSummary"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 적용 규제특례 및 관련 법령</div>
+          <div class="detail-box reg" id="rdRegulation"></div>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 안전 부가조건 및 추진 성과</div>
+          <div class="detail-box cond" id="rdOutcomes"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-teal" onclick="createEventFromActiveItem('rfz')">📅 일정 등록</button>
+          <button type="button" class="btn btn-sm" onclick="editActiveRfz()">수정</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteActiveRfz()">삭제</button>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <a id="rdSourceLink" href="https://www.rfz.go.kr" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="background:var(--purple); border-color:var(--purple);">rfz.go.kr ↗</a>
+          <button type="button" class="btn btn-sm btn-navy" onclick="closeModal('rfzDetailModal')">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: 규제자유특구 등록 / 수정 폼
+       ====================================================================== -->
+  <div id="rfzFormModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'rfzFormModal')">
+    <div class="modal-sheet">
+      <div class="modal-header rfz-header">
+        <div>
+          <span class="badge b-mss" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.3);">중소벤처기업부</span>
+          <h2 id="rfzFormTitle">신규 규제자유특구 등록</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('rfzFormModal')">✕</button>
+      </div>
+      <form id="rfzForm" onsubmit="submitRfzForm(event)">
+        <div class="modal-body">
+          <input type="hidden" id="rfzEditId">
+          <div class="form-group">
+            <label class="form-label" for="rfzTitleInput">특구명 *</label>
+            <input id="rfzTitleInput" class="form-input" type="text" required placeholder="예: OO 청정수소 규제자유특구">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="rfzRoundInput">지정 차수 *</label>
+              <input id="rfzRoundInput" class="form-input" type="text" required placeholder="예: 제12차">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rfzRegionInput">광역 지자체 *</label>
+              <select id="rfzRegionInput" class="form-select">
+                <option value="경상남도">경상남도</option>
+                <option value="울산광역시">울산광역시</option>
+                <option value="강원특별자치도">강원특별자치도</option>
+                <option value="충청남도">충청남도</option>
+                <option value="충청북도">충청북도</option>
+                <option value="부산광역시">부산광역시</option>
+                <option value="전북특별자치도">전북특별자치도</option>
+                <option value="전라남도">전라남도</option>
+                <option value="경상북도">경상북도</option>
+                <option value="대전광역시">대전광역시</option>
+                <option value="대구광역시">대구광역시</option>
+                <option value="광주광역시">광주광역시</option>
+                <option value="세종특별자치시">세종특별자치시</option>
+                <option value="제주특별자치도">제주특별자치도</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="rfzStatusInput">운영 상태</label>
+              <select id="rfzStatusInput" class="form-select">
+                <option value="운영중">운영중</option>
+                <option value="연장 운영중">연장 운영중</option>
+                <option value="법령정비 완료">법령정비 완료</option>
+                <option value="종료">종료</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rfzPeriodInput">지정(운영) 기간</label>
+              <input id="rfzPeriodInput" class="form-input" type="text" placeholder="예: 2026-07-01 ~ 2029-12-31">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="rfzLeadOrgInput">주관 기관</label>
+              <input id="rfzLeadOrgInput" class="form-input" type="text" placeholder="예: 경상남도 · 경남테크노파크">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rfzCategoryInput">핵심 분야</label>
+              <input id="rfzCategoryInput" class="form-input" type="text" placeholder="예: 암모니아·수전해·모빌리티">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rfzAreaInput">특구 위치 (실증 구역)</label>
+            <input id="rfzAreaInput" class="form-input" type="text" placeholder="예: 경남 창원시·함안군 일원">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rfzOperatorsInput">주요 특구사업자 및 참여기관</label>
+            <input id="rfzOperatorsInput" class="form-input" type="text" placeholder="참여 기업 및 연구기관 입력">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rfzSummaryInput">특구 개요 및 세부 실증특례 사업 *</label>
+            <textarea id="rfzSummaryInput" class="form-textarea" required placeholder="주요 실증 사업 내용을 입력하세요"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rfzRegulationInput">완화 규제 및 관련 법령</label>
+            <textarea id="rfzRegulationInput" class="form-textarea" placeholder="고압가스안전관리법, 수소법 등 관련 규제 내용"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rfzOutcomesInput">안전조건 / 추진 성과 / 비고</label>
+            <textarea id="rfzOutcomesInput" class="form-textarea" placeholder="안전관리 조건, 법령정비 성과 등"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('rfzFormModal')">취소</button>
+          <button type="submit" class="btn btn-primary" style="background:var(--purple); border-color:var(--purple);">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: 부서 공유 일정 등록 / 수정 폼 (요구사항 3)
+       ====================================================================== -->
+  <div id="eventFormModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'eventFormModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="badge b-active" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.3);">부서 공유 캘린더</span>
+          <h2 id="eventFormTitle">새 일정 등록</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('eventFormModal')">✕</button>
+      </div>
+      <form id="eventForm" onsubmit="submitEventForm(event)">
+        <div class="modal-body">
+          <input type="hidden" id="evtEditId">
+          <div class="form-group">
+            <label class="form-label" for="evtTitle">일정 제목 *</label>
+            <input id="evtTitle" class="form-input" type="text" required placeholder="예: 김해 액화수소 실증센터 현장점검">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="evtCategory">일정 분류</label>
+              <select id="evtCategory" class="form-select">
+                <option value="field">현장점검·출장</option>
+                <option value="safety">안전위원회</option>
+                <option value="review">특례·특구 심의</option>
+                <option value="meeting">부서회의</option>
+                <option value="leave">휴가·교육</option>
+                <option value="etc">기타</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evtOwner">등록/담당자 *</label>
+              <input id="evtOwner" class="form-input" type="text" required placeholder="담당자 성명">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="evtDate">시작 날짜 *</label>
+              <input id="evtDate" class="form-input" type="date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evtEndDate">종료 날짜</label>
+              <input id="evtEndDate" class="form-input" type="date">
+            </div>
+          </div>
+          <label class="auth-check" style="margin-bottom:0.6rem;">
+            <input id="evtAllDay" type="checkbox" onchange="toggleEventTimeFields()">
+            <span>종일 일정</span>
+          </label>
+          <div id="evtTimeRow" class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="evtStartTime">시작 시간</label>
+              <input id="evtStartTime" class="form-input" type="time" value="10:00">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evtEndTime">종료 시간</label>
+              <input id="evtEndTime" class="form-input" type="time" value="12:00">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="evtLocation">장소</label>
+              <input id="evtLocation" class="form-input" type="text" placeholder="예: 수소안전기술원(완주 봉동)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evtParticipants">참여자 / 동행</label>
+              <input id="evtParticipants" class="form-input" type="text" placeholder="예: 김OO, 이OO">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="evtLinkedSelect">연계 규제특례 / 규제특구 (선택)</label>
+            <select id="evtLinkedSelect" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="evtDesc">상세 내용 / 준비사항</label>
+            <textarea id="evtDesc" class="form-textarea" placeholder="회의 안건, 출장 목적, 점검 포인트 등을 입력하세요"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('eventFormModal')">취소</button>
+          <button type="submit" class="btn btn-primary">일정 저장 및 공유</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: 일정 상세 / 공유 모달
+       ====================================================================== -->
+  <div id="eventDetailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'eventDetailModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="item-badges" id="edBadges"></div>
+          <h2 id="edTitle">일정 제목</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('eventDetailModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-meta-grid">
+          <div><div class="dm-label">일시</div><div class="dm-val" id="edDateTime">-</div></div>
+          <div><div class="dm-label">장소</div><div class="dm-val" id="edLocation">-</div></div>
+          <div><div class="dm-label">등록/담당자</div><div class="dm-val" id="edOwner">-</div></div>
+          <div><div class="dm-label">참여자</div><div class="dm-val" id="edParticipants">-</div></div>
+        </div>
+
+        <div id="edLinkedWrap" style="display:none;">
+          <div class="detail-section-title">■ 연계 규제특례 / 규제특구</div>
+          <button type="button" id="edLinkedBtn" class="btn btn-block" style="justify-content:space-between;"></button>
+        </div>
+
+        <div>
+          <div class="detail-section-title">■ 상세 내용</div>
+          <div class="detail-box" id="edDesc"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-teal" onclick="shareActiveEventText()">카톡/문자 공유</button>
+          <button type="button" class="btn btn-sm" onclick="downloadActiveEventICS()">.ics 저장</button>
+        </div>
+        <div style="display:flex; gap:0.35rem;">
+          <button type="button" class="btn btn-sm" onclick="editActiveEvent()">수정</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteActiveEvent()">삭제</button>
+          <button type="button" class="btn btn-sm btn-navy" onclick="closeModal('eventDetailModal')">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 6: 내부 포털 설정 · 프로필 · 팀 공유 동기화
+       ====================================================================== -->
+  <div id="settingsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event,'settingsModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="badge b-motir" style="background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.3);">수소신산업안전부</span>
+          <h2>포털 설정 및 팀 데이터 공유</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="background:var(--surface-sub);">
+          <div class="detail-section-title">👤 로그인 직원 정보</div>
+          <div style="font-size:0.86rem; color:var(--text-sub); margin-bottom:0.65rem;" id="settingsUserInfo">-</div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-danger" onclick="handleLogout()">로그아웃 (잠금)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="detail-section-title">☁️ 팀 실시간 공유 연동 상태</div>
+          <p style="font-size:0.81rem; color:var(--text-sub); margin-bottom:0.65rem;" id="settingsSyncDesc"></p>
+
+          <div class="form-group" style="margin-bottom:0.55rem;">
+            <label class="form-label" for="cloudSyncUrlInput">외부 클라우드 DB URL (정적 웹호스팅 시 선택 설정 — Firebase Realtime DB 등)</label>
+            <input id="cloudSyncUrlInput" class="form-input" type="url" placeholder="예: https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="saveCloudSyncUrl()">연동 URL 저장</button>
+            <button type="button" class="btn btn-sm" onclick="refreshSharedData(true)">지금 동기화</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="detail-section-title">💾 부서 공유 데이터 백업 / 불러오기 (JSON)</div>
+          <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:0.65rem;">
+            별도 서버 없이 정적 웹사이트로만 사용할 때도 부서 캘린더·내부 메모·규제특구 수정 내역을 파일로 공유하거나 복원할 수 있습니다.
+          </p>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-navy" onclick="exportAllInternalBackup()">백업 파일 내보내기</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              백업 파일 불러오기
+              <input type="file" accept=".json" style="display:none;" onchange="importAllInternalBackup(event)">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-navy" onclick="closeModal('settingsModal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 정적/오프라인 데이터 번들 및 지역 좌표 모듈 -->
+  <script src="js/data-bundle.js"></script>
+  <script src="js/weather-regions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
